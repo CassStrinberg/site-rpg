@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Titânide - Ficha de Desperto</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Titânide</p>
+        <h1>Ficha de Desperto</h1>
+      </div>
+      <div class="actions">
+        <select id="sheetSelect" title="Ficha ativa"></select>
+        <button id="newSheetBtn" title="Nova ficha">Nova</button>
+        <button id="deleteSheetBtn" title="Excluir ficha">Excluir</button>
+        <button id="saveBtn" title="Salvar ficha">Salvar</button>
+        <button id="exportBtn" title="Exportar ficha">Exportar</button>
+        <label class="file-btn" title="Importar ficha">
+          Importar
+          <input id="importFile" type="file" accept="application/json" />
+        </label>
+        <button id="printBtn" title="Imprimir ficha">Imprimir</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Seções da ficha">
+      <button class="tab active" data-tab="ficha">Ficha</button>
+      <button class="tab" data-tab="magias">Magias</button>
+      <button class="tab" data-tab="loja">Loja</button>
+      <button class="tab" data-tab="oficios">Ofícios</button>
+      <button class="tab" data-tab="bestiario">Bestiário</button>
+      <button class="tab" data-tab="referencia">Referência</button>
+    </nav>
+
+    <main>
+      <section id="ficha" class="view active">
+        <section class="sheet-grid">
+          <div class="panel identity">
+            <h2>Identidade</h2>
+            <div class="fields two">
+              <label>Nome<input data-field="name" /></label>
+              <label>Jogador<input data-field="player" /></label>
+              <label>Conceito<input data-field="concept" /></label>
+              <label>Estado<input data-field="status" placeholder="Normal, ferido, exausto..." /></label>
+              <label>Elemento
+                <select data-field="element" id="elementSelect"></select>
+              </label>
+              <label>Raça
+                <select data-field="race" id="raceSelect"></select>
+              </label>
+              <label>Rank<input data-field="rank" type="number" min="1" max="10" /></label>
+              <label>Créditos<input data-field="credits" type="number" min="0" /></label>
+            </div>
+            <div id="raceCard" class="info-card"></div>
+          </div>
+
+          <div class="panel stats">
+            <h2>Atributos</h2>
+            <div id="attributeSummary" class="rule-summary"></div>
+            <div id="attributes" class="attributes"></div>
+          </div>
+
+          <div class="panel derived">
+            <h2>Valores</h2>
+            <div class="score-grid">
+              <div class="vital-card"><span>Vida</span><strong><input class="inline-score" data-field="currentPv" type="number" min="0" /> / <b id="pvTotal">0</b></strong><div class="vital-bar health"><i id="pvFill"></i><em id="pvBonusMark"></em></div><input id="pvSlider" class="vital-slider" type="range" min="0" value="0" /><small id="pvBaseText"></small></div>
+              <div class="vital-card"><span>Mana</span><strong><input class="inline-score" data-field="currentPm" type="number" min="0" /> / <b id="pmTotal">0</b></strong><div class="vital-bar mana"><i id="pmFill"></i><em id="pmBonusMark"></em></div><input id="pmSlider" class="vital-slider" type="range" min="0" value="0" /><small id="pmBaseText"></small></div>
+              <div class="bonus-score"><span>Vida Bônus</span><strong><button data-bonus-field="bonusPv" data-delta="-1">-</button><input class="inline-score" data-field="bonusPv" type="number" min="0" max="20" /><button data-bonus-field="bonusPv" data-delta="1">+</button></strong><div class="bonus-bar health"><i id="bonusPvFill"></i></div><input id="bonusPvSlider" class="vital-slider" type="range" min="0" max="20" value="0" /><small id="bonusPvText">0/20 de bônus</small></div>
+              <div class="bonus-score"><span>Mana Bônus</span><strong><button data-bonus-field="bonusPm" data-delta="-1">-</button><input class="inline-score" data-field="bonusPm" type="number" min="0" max="20" /><button data-bonus-field="bonusPm" data-delta="1">+</button></strong><div class="bonus-bar mana"><i id="bonusPmFill"></i></div><input id="bonusPmSlider" class="vital-slider" type="range" min="0" max="20" value="0" /><small id="bonusPmText">0/20 de bônus</small></div>
+              <div><span>Defesa</span><strong id="defenseTotal">0</strong></div>
+              <div><span>Percepção</span><strong id="perceptionTotal">0</strong></div>
+              <div><span>Influência</span><strong id="influenceTotal">0</strong></div>
+              <div><span>Carga</span><strong id="loadTotal">0</strong></div>
+            </div>
+            <div id="progressSummary" class="rule-summary"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Habilidades Raciais</h2>
+            <div id="racialAbilities" class="paper-box"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Habilidades Extras</h2>
+            <textarea data-field="extraAbilities" rows="6"></textarea>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Proficiências</h2>
+              <select id="profSelect"></select>
+            </div>
+            <div id="profSummary" class="rule-summary"></div>
+            <div id="chosenProfs" class="picked-list"></div>
+          </div>
+
+          <div class="panel wide">
+            <div class="panel-head">
+              <h2>Magias Conhecidas</h2>
+              <button id="clearSpellsBtn" title="Limpar magias">Limpar</button>
+            </div>
+            <div id="spellSummary" class="rule-summary"></div>
+            <div id="knownSpells" class="picked-list compact"></div>
+          </div>
+
+          <div class="panel wide paper-section">
+            <h2>Relíquia da Alma</h2>
+            <div id="relicSummary" class="rule-summary"></div>
+            <div class="fields three">
+              <label>Nome<input data-field="relicName" /></label>
+              <label>Dado<input data-field="relicDice" placeholder="Ex: 1d8" /></label>
+              <label>Efeito<input data-field="relicEffect" /></label>
+            </div>
+            <textarea data-field="relicDescription" rows="4" placeholder="Descrição da relíquia, forma, evolução e anotações."></textarea>
+            <div id="relicStages" class="relic-stages"></div>
+          </div>
+
+          <div class="panel wide paper-section">
+            <h2>Amuleto</h2>
+            <div class="fields three">
+              <label>Nome<input data-field="amuletName" /></label>
+              <label>Dados<input data-field="amuletDice" /></label>
+              <label>Efeito<input data-field="amuletEffect" /></label>
+            </div>
+          </div>
+
+          <div class="panel wide paper-section">
+            <h2>Inventário e Equipamento</h2>
+            <div id="inventorySummary" class="rule-summary"></div>
+            <div class="fields three inventory-settings">
+              <label>Slots Extras<input data-field="inventorySlotBonus" type="number" min="0" value="0" /></label>
+            </div>
+            <div id="equipmentSlots" class="equipment-slots"></div>
+            <div class="inventory-layout">
+              <div>
+                <div class="panel-head">
+                  <h3>Mochila</h3>
+                  <button id="autoPackBtn">Auto-organizar</button>
+                </div>
+                <div id="inventoryGrid" class="inventory-grid"></div>
+              </div>
+              <div>
+                <h3>Itens da Ficha</h3>
+                <div id="outsideInventory" class="picked-list"></div>
+              </div>
+            </div>
+            <div class="fields two">
+              <label>Bônus de Equipamento<textarea data-field="equipmentBonus" rows="5"></textarea></label>
+              <label>Inventário<textarea data-field="inventory" rows="5"></textarea></label>
+            </div>
+          </div>
+
+          <div class="panel wide paper-section">
+            <h2>Animais, Montarias e Veículos</h2>
+            <div class="fields three">
+              <label>Animais / Pets<textarea data-field="petsNotes" rows="5"></textarea></label>
+              <label>Montarias<textarea data-field="mountsNotes" rows="5"></textarea></label>
+              <label>Veículos<textarea data-field="vehiclesNotes" rows="5"></textarea></label>
+            </div>
+          </div>
+
+          <div class="panel wide notes">
+            <h2>Anotações</h2>
+            <textarea data-field="notes" rows="7"></textarea>
+          </div>
+        </section>
+      </section>
+
+      <section id="magias" class="view">
+        <section class="tools">
+          <input id="spellSearch" placeholder="Buscar magia, efeito, custo..." />
+          <select id="spellElementFilter"></select>
+          <select id="spellLevelFilter"></select>
+          <select id="spellLearnFilter">
+            <option value="">Todas</option>
+            <option value="can">Pode aprender</option>
+            <option value="blocked">Bloqueadas</option>
+            <option value="known">Já aprendidas</option>
+            <option value="unknown">Ainda não aprendidas</option>
+          </select>
+          <select id="spellProfFilter"></select>
+        </section>
+        <div id="spellCount" class="count"></div>
+        <section id="spellCatalog" class="catalog"></section>
+      </section>
+
+      <section id="loja" class="view">
+        <section class="tools">
+          <input id="shopSearch" placeholder="Buscar item, arma, montaria..." />
+          <select id="shopCategoryFilter"></select>
+          <select id="shopTypeFilter">
+            <option value="">Todos os tipos</option>
+            <option value="item">Itens</option>
+            <option value="gear">Equipamento de montaria</option>
+            <option value="mount">Animais/Montarias</option>
+            <option value="vehicle">Veículos</option>
+            <option value="service">Serviços</option>
+          </select>
+          <select id="shopAffordFilter">
+            <option value="">Todos</option>
+            <option value="can">Posso comprar</option>
+            <option value="blocked">Bloqueados</option>
+          </select>
+        </section>
+        <div id="shopCount" class="count"></div>
+        <section id="shopCatalog" class="catalog"></section>
+
+        <section class="panel paper-section">
+          <h2>Compra Manual</h2>
+          <div class="rule-summary">
+            <span class="pill">Use valores do PDF ou definidos pelo Mestre</span>
+            <span class="pill">Valida créditos, Rank e slots</span>
+          </div>
+          <div class="fields three">
+            <label>Item<input id="shopItemName" placeholder="Nome do item" /></label>
+            <label>Custo<input id="shopItemCost" type="number" min="0" value="0" /></label>
+            <label>Rank do Item<input id="shopItemRank" type="number" min="1" max="10" value="1" /></label>
+          </div>
+          <div class="fields two">
+            <label>Slots<input id="shopItemSlots" type="number" min="0" value="1" /></label>
+            <label>Observação<input id="shopItemNote" placeholder="Efeito, dano, bônus ou origem" /></label>
+          </div>
+          <div class="fields two">
+            <label>Bonus ao equipar
+              <select id="shopItemBonusType">
+                <option value="">Nenhum</option>
+                <option value="pv">Vida extra</option>
+                <option value="pm">Mana extra</option>
+                <option value="for">FOR extra</option>
+                <option value="des">DES extra</option>
+                <option value="res">RES extra</option>
+                <option value="arc">ARC extra</option>
+                <option value="ins">INS extra</option>
+                <option value="pre">PRE extra</option>
+                <option value="damage">Dano extra</option>
+              </select>
+            </label>
+            <label>Valor do bonus<input id="shopItemBonusValue" type="number" value="0" /></label>
+          </div>
+          <button id="buyItemBtn">Comprar e adicionar</button>
+          <div id="shopMessage" class="reason"></div>
+        </section>
+        <section class="panel wide">
+          <h2>Bens da Ficha</h2>
+          <div id="structuredInventory" class="picked-list"></div>
+        </section>
+      </section>
+
+      <section id="oficios" class="view">
+        <section class="tools">
+          <input id="craftSearch" placeholder="Buscar ofício, criação, receita..." />
+          <select id="craftFilter">
+            <option value="">Todos</option>
+            <option value="unlocked">Liberados pela ficha</option>
+            <option value="locked">Bloqueados</option>
+          </select>
+        </section>
+        <div id="craftSummary" class="count"></div>
+        <section id="craftGuides" class="catalog"></section>
+      </section>
+
+      <section id="bestiario" class="view">
+        <section class="tools">
+          <input id="bestiarySearch" placeholder="Buscar criatura, logística, habitat..." />
+          <select id="bestiaryFilter">
+            <option value="">Todas</option>
+            <option value="mountable">Montáveis</option>
+            <option value="domesticable">Domesticáveis</option>
+            <option value="traction">Tração</option>
+            <option value="cargo">Carga</option>
+            <option value="notMountable">Não montáveis</option>
+            <option value="notDomesticable">Não domesticáveis</option>
+          </select>
+        </section>
+        <div id="bestiaryCount" class="count"></div>
+        <section id="bestiaryCatalog" class="catalog"></section>
+      </section>
+
+      <section id="referencia" class="view">
+        <section class="tools">
+          <input id="refSearch" placeholder="Buscar raça ou proficiência..." />
+          <select id="refType">
+            <option value="all">Tudo</option>
+            <option value="races">Raças</option>
+            <option value="proficiencies">Proficiências</option>
+            <option value="items">Itens e Loja</option>
+          </select>
+        </section>
+        <section id="referenceList" class="catalog"></section>
+      </section>
+    </main>
+
+    <div id="detailModal" class="modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" data-close-modal title="Fechar">Fechar</button>
+        <p id="modalKicker" class="eyebrow"></p>
+        <h2 id="modalTitle"></h2>
+        <div id="modalMeta" class="meta"></div>
+        <div id="modalBody" class="modal-body"></div>
+        <div id="modalActions" class="modal-actions"></div>
+      </section>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
